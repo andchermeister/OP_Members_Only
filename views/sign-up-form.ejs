@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign Up</title>
+  </head>
+  <body>
+    <%- include("../partials/errors") %>
+    <form action="/sign-up" method="post">
+      <label for="firstname">First name:</label>
+      <input
+        id="firstname"
+        name="firstname"
+        placeholder="first name"
+        type="text"
+      />
+      <label for="lastname">Last name:</label>
+      <input
+        id="lastname"
+        name="lastname"
+        placeholder="last name"
+        type="text"
+      />
+      <label for="username">Username:</label>
+      <input
+        id="username"
+        name="username"
+        placeholder="username"
+        type="email"
+      />
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" />
+      <button type="submit">Sing up</button>
+    </form>
+  </body>
+</html>
