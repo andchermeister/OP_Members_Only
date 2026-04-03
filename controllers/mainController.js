@@ -63,9 +63,9 @@ async function renderJoinPrivate(req, res) {
 }
 
 async function upgradeMembership(req, res) {
-  const { username } = req.params;
-  console.log(`Username: ${username}`);
+  const user = req.user;
   const { password } = req.body;
+  console.log(`Username: ${user.username}`);
   if (password !== process.env.CLUB_PASSWORD)
     return res
       .status(403)
@@ -76,7 +76,7 @@ async function upgradeMembership(req, res) {
         SET membership = 'private'
         WHERE username = $1
     `,
-    [username],
+    [user.username],
   );
   res.redirect("/");
 }
