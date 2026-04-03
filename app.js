@@ -2,10 +2,9 @@ const path = require("node:path");
 const express = require("express");
 const session = require("express-session");
 const passport = require("passport");
-const LocalStrategy = require("passport-local").Strategy;
 const PORT = process.env.PORT || 3000;
 require("dotenv").config();
-const bcrypt = require("bcryptjs");
+require("./config/passport");
 
 const mainRouter = require("./routes/mainRouter");
 

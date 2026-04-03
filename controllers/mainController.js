@@ -12,7 +12,7 @@ const validateSignUp = [
 ];
 
 async function renderIndex(req, res) {
-  res.render("index");
+  res.render("index", { user: req.user });
 }
 
 async function renderSignUp(req, res) {
@@ -43,9 +43,51 @@ async function signUpUser(req, res, next) {
   }
 }
 
+async function renderLogIn(req, res) {
+  const message = req.session.messages ? req.session.messages[0] : null;
+  req.session.messages = [];
+  res.render("log-in-form", { message });
+}
+
+async function logOut(req, res) {
+  req.logout((err) => {
+    if (err) {
+      return next(err);
+    }
+    res.redirect("/");
+  });
+}
+
+async function renderJoinPrivate(req, res) {
+  res.render("join-private-club");
+}
+
+async function upgradeMembership(req, res) {
+  const { username } = req.params;
+  console.log(`Username: ${username}`);
+  const { password } = req.body;
+  if (password !== process.env.CLUB_PASSWORD)
+    return res
+      .status(403)
+      .render("error", { message: "Incorrect password", status: 403 });
+  await pool.query(
+    `
+        UPDATE users
+        SET membership = 'private'
+        WHERE username = $1
+    `,
+    [username],
+  );
+  res.redirect("/");
+}
+
 module.exports = {
+  validateSignUp,
   renderIndex,
   renderSignUp,
   signUpUser,
-  validateSignUp,
+  renderLogIn,
+  logOut,
+  renderJoinPrivate,
+  upgradeMembership,
 };
