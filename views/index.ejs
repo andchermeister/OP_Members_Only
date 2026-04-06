@@ -8,9 +8,18 @@
   <body>
     <% if (locals.user) {%>
       <h1>WELCOME BACK <%= user.username %></h1>
-      <a href="/log-out">LOG OUT</a>
+      <a href="/add-message"><button>Create a message</button></a>
+      <a href="/join-private"><button>JOIN PRIVATE</button></a>
+      <a href="/log-out"><button>LOG OUT</button></a>
       <% } else { %>
-    <h1>Hello world!</h1>
+    <h1>Sign up or Log in first!</h1>
+    <a href="/sign-up"><button>SIGN UP</button></a>
+    <a href="/log-in"><button>LOG IN</button></a>
     <% } %>
+    <ul>
+      <% messages.forEach(message => { %>
+        <%- include("message", {message}) %>
+        <% }); %>
+    </ul>
   </body>
 </html>

@@ -16,7 +16,6 @@ passport.use(
         return done(null, false, { message: "Incorrect username" });
       }
       const match = await bcrypt.compare(password, user.password_hash);
-      console.log(match);
       if (!match) {
         return done(null, false, { message: "Incorrect password" });
       }

@@ -1,0 +1,15 @@
+<li>
+  <p>Title: <%= message.title %></p>
+  <p>Text: <%= message.text %></p>
+    <% if (locals.user) {%>
+      <% if (user.membership === 'private') {%>
+        <p>Date: <%= message.created_at %></p>
+        <p>Author: <%= author.first_name + ' ' + author.last_name %></p>
+        <% if (user.role === 'admin') { %>
+         <form action="/<%= message.id %>/delete" method="post">
+          <button type="submit">Delete</button>
+         </form>
+        <% } %>
+      <% } %>
+    <% } %>
+</li>

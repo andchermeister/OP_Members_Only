@@ -22,5 +22,10 @@ mainRouter.post(
   }),
 );
 mainRouter.get("/log-out", mainController.logOut);
+mainRouter.get("/add-message", mainController.renderAddMessage);
+mainRouter.post("/add-message", mainController.postMessage);
+mainRouter.get("/join-admin", mainController.renderJoinAdmin);
+mainRouter.post("/join-admin", mainController.getAdmin);
+mainRouter.post("/:messageId/delete", mainController.deleteMessageById);
 
 module.exports = mainRouter;

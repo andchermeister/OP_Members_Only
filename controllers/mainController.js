@@ -1,4 +1,5 @@
 const pool = require("../models/pool");
+const db = require("../models/queries");
 const bcrypt = require("bcryptjs");
 const { body, validationResult } = require("express-validator");
 
@@ -12,7 +13,9 @@ const validateSignUp = [
 ];
 
 async function renderIndex(req, res) {
-  res.render("index", { user: req.user });
+  const messages = await db.getMessages();
+  const author = await db.getAuthor();
+  res.render("index", { user: req.user, messages, author });
 }
 
 async function renderSignUp(req, res) {
@@ -58,6 +61,27 @@ async function logOut(req, res) {
   });
 }
 
+async function renderAddMessage(req, res) {
+  res.render("add-message-form");
+}
+
+async function postMessage(req, res) {
+  const { mtitle, mtext } = req.body;
+  const user = req.user;
+  const { rows } = await pool.query("SELECT * FROM users WHERE username = $1", [
+    user.username,
+  ]);
+  const userId = rows[0].id;
+  await pool.query(
+    `
+    INSERT INTO posts (title, text, author_id)
+    VALUES ($1, $2, $3)
+    `,
+    [mtitle, mtext, userId],
+  );
+  res.redirect("/");
+}
+
 async function renderJoinPrivate(req, res) {
   res.render("join-private-club");
 }
@@ -65,7 +89,6 @@ async function renderJoinPrivate(req, res) {
 async function upgradeMembership(req, res) {
   const user = req.user;
   const { password } = req.body;
-  console.log(`Username: ${user.username}`);
   if (password !== process.env.CLUB_PASSWORD)
     return res
       .status(403)
@@ -81,6 +104,34 @@ async function upgradeMembership(req, res) {
   res.redirect("/");
 }
 
+async function renderJoinAdmin(req, res) {
+  res.render("join-admin");
+}
+
+async function getAdmin(req, res) {
+  const user = req.user;
+  const { password } = req.body;
+  if (password !== process.env.ADMIN_PASSWORD)
+    return res
+      .status(403)
+      .render("error", { message: "Incorrect password", status: 403 });
+  await pool.query(
+    `
+        UPDATE users
+        SET role = 'admin'
+        WHERE username = $1
+    `,
+    [user.username],
+  );
+  res.redirect("/");
+}
+
+async function deleteMessageById(req, res) {
+  const { messageId } = req.params;
+  await db.deleteMessageById(messageId);
+  res.redirect("/");
+}
+
 module.exports = {
   validateSignUp,
   renderIndex,
@@ -90,4 +141,9 @@ module.exports = {
   logOut,
   renderJoinPrivate,
   upgradeMembership,
+  renderJoinAdmin,
+  getAdmin,
+  renderAddMessage,
+  postMessage,
+  deleteMessageById,
 };
